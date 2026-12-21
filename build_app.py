@@ -565,13 +565,13 @@ def build():
     backdrop-filter: blur(8px);
   }}
   .topbar-inner {{
-    max-width: 1080px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 12px 20px;
+    padding: 11px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
   }}
   .brand {{
@@ -671,6 +671,114 @@ def build():
   }}
   .icon-btn:hover {{ background: var(--primary-soft); }}
 
+  /* Profile textbook toggle switch */
+  .profile-toggle {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    padding: 5px 11px 5px 7px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    color: var(--muted);
+    font-size: 12.2px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: all .18s ease;
+  }}
+  .profile-toggle:hover {{ border-color: var(--border-strong); color: var(--ink); }}
+  .profile-toggle input {{
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }}
+  .profile-toggle:focus-within {{
+    outline: 2px solid var(--plum);
+    outline-offset: 2px;
+  }}
+  .pt-track {{
+    width: 32px;
+    height: 18px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    position: relative;
+    transition: background .18s ease;
+    flex-shrink: 0;
+  }}
+  .pt-thumb {{
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+    transition: transform .18s cubic-bezier(.34,1.35,.55,1);
+  }}
+  .profile-toggle.on {{
+    background: var(--plum-soft);
+    border-color: color-mix(in srgb, var(--plum) 40%, var(--border));
+    color: var(--plum-ink);
+  }}
+  .profile-toggle.on .pt-track {{ background: var(--plum); }}
+  .profile-toggle.on .pt-thumb {{ transform: translateX(14px); }}
+  .pt-short {{ display: none; }}
+  .pt-long {{ display: inline; }}
+
+  .profile-callout {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--plum-soft);
+    border: 1.5px dashed color-mix(in srgb, var(--plum) 45%, var(--border));
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    margin-bottom: 16px;
+    font-size: 13.5px;
+    color: var(--plum-ink);
+  }}
+  .profile-callout b {{ font-weight: 800; }}
+  .lvl-lock-card {{
+    text-align: left;
+    background: var(--plum-soft);
+    border: 1.5px dashed color-mix(in srgb, var(--plum) 45%, var(--border));
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    color: var(--plum-ink);
+    font-family: inherit;
+    transition: transform .15s, border-color .15s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }}
+  .lvl-lock-card:hover {{ transform: translateY(-2px); border-color: var(--plum); }}
+  .mode-chip {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 99px;
+    margin-left: 0;
+    vertical-align: middle;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }}
+  .mode-chip.is-prof {{ background: var(--plum-soft); color: var(--plum-ink); border: 1px solid color-mix(in srgb, var(--plum) 35%, var(--border)); }}
+  .mode-chip.is-base {{ background: var(--primary-soft); color: var(--primary-ink); border: 1px solid var(--border); }}
+
   /* Main Container */
   .container {{
     max-width: 1080px;
@@ -693,6 +801,7 @@ def build():
   .hero-kicker {{
     display: inline-flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
     font-size: 11.5px;
     font-weight: 800;
@@ -1487,8 +1596,13 @@ def build():
     color: var(--muted);
   }}
 
+  @media (max-width: 1120px) {{
+    .pt-long {{ display: none; }}
+    .pt-short {{ display: inline; }}
+  }}
   @media (max-width: 640px) {{
-    .topbar-inner {{ padding: 10px 14px; }}
+    .topbar-inner {{ padding: 10px 14px; gap: 10px; }}
+    .top-actions {{ width: 100%; justify-content: space-between; }}
     .container {{ padding: 16px 14px 48px; }}
     .sec {{ padding: 16px 16px; }}
     .hero {{ padding: 18px 18px; }}
@@ -1522,11 +1636,16 @@ def build():
 
     <nav class="nav-tabs" role="tablist" aria-label="Разделы">
       <button class="nav-tab active" data-view="notes" role="tab" aria-selected="true">Конспект</button>
-      <button class="nav-tab" data-view="tests" role="tab" aria-selected="false">Тесты <span class="tab-pill">80</span></button>
-      <button class="nav-tab" data-view="cards" role="tab" aria-selected="false">Карточки <span class="tab-pill">{len(cards_clean)}</span></button>
+      <button class="nav-tab" data-view="tests" role="tab" aria-selected="false">Тесты <span class="tab-pill" id="navTestsPill">80</span></button>
+      <button class="nav-tab" data-view="cards" role="tab" aria-selected="false">Карточки <span class="tab-pill" id="navCardsPill">{len(cards_clean)}</span></button>
     </nav>
 
     <div class="top-actions">
+      <label class="profile-toggle on" id="profileToggleLabel" title="Показать или скрыть материал профильного учебника (profil.adu.by — § 22 и § 22-1)">
+        <input type="checkbox" id="profileToggle" checked>
+        <span class="pt-track" aria-hidden="true"><span class="pt-thumb"></span></span>
+        <span><span class="pt-long">Профильный учебник</span><span class="pt-short">Профиль</span></span>
+      </label>
       <div class="progress-chip" id="globalProgress" title="Общий прогресс по тестам и карточкам">✓ 0/80 · ★ 0/{len(cards_clean)}</div>
       <button class="icon-btn" id="themeBtn" title="Светлая / тёмная тема" aria-label="Переключить тему">🌙</button>
     </div>
@@ -1538,18 +1657,18 @@ def build():
   <!-- ==================== VIEW 1: КОНСПЕКТ ==================== -->
   <section id="view-notes" class="view active">
     <div class="hero">
-      <div class="hero-kicker">Глава 3 · Обмен веществ и преобразование энергии · § 22</div>
+      <div class="hero-kicker">Глава 3 · Обмен веществ и преобразование энергии · § 22 <span id="heroModeChip" class="mode-chip is-prof">Профиль вкл.</span></div>
       <h1>Фотосинтез — полный конспект</h1>
-      <p>Структурированный разбор параграфа с наглядными схемами, уравнениями, ловушками экзаменов и готовыми ответами на все 7 вопросов учебника (с. 120). Помечено, что относится к <b>базовому уровню</b>, а что — к <b>повышенному</b> (profil.adu.by).</p>
+      <p>Структурированный разбор параграфа с наглядными схемами, уравнениями, ловушками экзаменов и готовыми ответами на все 7 вопросов учебника (с. 120). Помечено, что относится к <b>базовому уровню</b>, а что — к <b>профильному</b> (profil.adu.by).</p>
       <div class="source-note">
         <b>Об источнике:</b> прямая PDF-ссылка с <i>e-padruchnik.adu.by</i> недоступна для автоматического чтения, поэтому конспект, термины, опыты и повышенный материал точно сверены с официальным электронным приложением этих же авторов (<b>profil.adu.by</b> — § 22 и § 22-1, М. Л. Дашков, А. Г. Песнякевич, А. М. Головач, 2021) и всеми 7 заданиями на с. 120 учебника.
       </div>
     </div>
 
     <div class="seg-bar">
-      <div class="seg-group" role="group" aria-label="Фильтр сложности конспекта">
-        <button class="seg-btn active" id="lvlAllBtn">Всё (Базовый + Повышенный)</button>
-        <button class="seg-btn" id="lvlBaseBtn">Только базовый (учебник)</button>
+      <div class="seg-group" role="group" aria-label="Переключатель профильного учебника">
+        <button class="seg-btn active" id="lvlAllBtn">Базовый + Профильный</button>
+        <button class="seg-btn" id="lvlBaseBtn">Только базовый</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" onclick="switchView('tests')">Перейти к тестам →</button>
@@ -1566,7 +1685,7 @@ def build():
       <a class="toc-pill" href="#s6">6. Световая фаза</a>
       <a class="toc-pill" href="#s7">7. Темновая фаза (C₃)</a>
       <a class="toc-pill adv-only" href="#s8">8. C₄ и CAM</a>
-      <a class="toc-pill" href="#s9">9. Сравнение, значение, хемосинтез</a>
+      <a class="toc-pill" href="#s9">9. Сравнение, значение<span class="adv-only">, хемосинтез</span></a>
       <a class="toc-pill" href="#s10">10. Разбор 7 вопросов (с. 120)</a>
     </div>
 
@@ -1891,7 +2010,7 @@ def build():
       </details>
       <details class="qa">
         <summary>4. Докажите справедливость утверждения: «От фотосинтеза непосредственно или косвенно зависит всё живое на Земле».</summary>
-        <div class="qa-body">1) Продуценты создают органику — основу пищевых цепей (травоядные зависят прямо, хищники — косвенно). 2) Кислород — побочный продукт фотосинтеза, необходим аэробам для дыхания. 3) Из O₂ сформировался озоновый слой (защита от УФ). 4) Поглощение CO₂ регулирует климат. 5) Ископаемое топливо (уголь, нефть, сланцы) — энергия древнего фотосинтеза. (<i>Оговорка повышенного уровня: хемоавтотрофы напрямую не зависят от Солнца.</i>)</div>
+        <div class="qa-body">1) Продуценты создают органику — основу пищевых цепей (травоядные зависят прямо, хищники — косвенно). 2) Кислород — побочный продукт фотосинтеза, необходим аэробам для дыхания. 3) Из O₂ сформировался озоновый слой (защита от УФ). 4) Поглощение CO₂ регулирует климат. 5) Ископаемое топливо (уголь, нефть, сланцы) — энергия древнего фотосинтеза.<span class="adv-only"> (<i>Оговорка повышенного уровня: хемоавтотрофы напрямую не зависят от Солнца.</i>)</span></div>
       </details>
       <details class="qa">
         <summary>5*. Сравните фотосинтез и аэробное дыхание. Укажите черты сходства и различия.</summary>
@@ -1953,10 +2072,12 @@ def build():
   <!-- ==================== VIEW 3: КАРТОЧКИ ==================== -->
   <section id="view-cards" class="view">
     <div class="hero" style="padding:20px 24px">
-      <div class="hero-kicker">Интервальная зубрёжка · {len(cards_clean)} карточек</div>
+      <div class="hero-kicker" id="fcHeroKicker">Интервальная зубрёжка · {len(cards_clean)} карточек</div>
       <h1 style="font-size:clamp(21px,2.8vw,28px)">Карточки с терминами и тем, что стоит зазубрить</h1>
       <p>Нажми на карточку (или <kbd>Пробел</kbd>), чтобы перевернуть. Отмечай «Знаю ✓» или «Ещё учить» — прогресс сохраняется и позволяет повторять только сложные карточки.</p>
     </div>
+
+    <div id="fcProfileCallout"></div>
 
     <div class="fc-cats" id="fcCats"></div>
 
@@ -2017,27 +2138,27 @@ def build():
         <div class="num-tile"><b>6 / 12 / 18</b><span>CO₂ / НАДФ·Н / АТФ на 1 глюкозу</span></div>
         <div class="num-tile"><b>12 H₂O → 6 O₂</b><span>фотолиз на 1 глюкозу (24e⁻, 24H⁺)</span></div>
         <div class="num-tile"><b>6 оборотов</b><span>цикл Кальвина (5 реген. + 1 глюк.)</span></div>
-        <div class="num-tile"><b>P₆₈₀ / P₇₀₀</b><span>ФС II (680 нм) / ФС I (700 нм)</span></div>
-        <div class="num-tile"><b>Mg²⁺ vs Fe²⁺</b><span>хлорофилл vs гем (порфирин)</span></div>
-        <div class="num-tile"><b>Mn и Ca</b><span>ионы фотолиза воды в ФС II</span></div>
-        <div class="num-tile"><b>&gt; 50%</b><span>РДФ-карбоксилаза среди белков хл.</span></div>
-        <div class="num-tile"><b>C₂₀H₃₉OH</b><span>фитол + CH₃OH в хлорофилле</span></div>
-        <div class="num-tile"><b>до 200 м</b><span>глубина красных водорослей</span></div>
+        <div class="num-tile adv-only"><b>P₆₈₀ / P₇₀₀</b><span>ФС II (680 нм) / ФС I (700 нм)</span></div>
+        <div class="num-tile adv-only"><b>Mg²⁺ vs Fe²⁺</b><span>хлорофилл vs гем (порфирин)</span></div>
+        <div class="num-tile adv-only"><b>Mn и Ca</b><span>ионы фотолиза воды в ФС II</span></div>
+        <div class="num-tile adv-only"><b>&gt; 50%</b><span>РДФ-карбоксилаза среди белков хл.</span></div>
+        <div class="num-tile adv-only"><b>C₂₀H₃₉OH</b><span>фитол + CH₃OH в хлорофилле</span></div>
+        <div class="num-tile adv-only"><b>до 200 м</b><span>глубина красных водорослей</span></div>
         <div class="num-tile"><b>&gt; 3 млрд лет</b><span>возраст фотосинтеза</span></div>
         <div class="num-tile"><b>≈ 8 деревьев</b><span>задача №6* (430 г O₂ / 30 кг CO₂)</span></div>
-        <div class="num-tile"><b>1961 г.</b><span>Ноб. пр. М. Кальвина</span></div>
+        <div class="num-tile adv-only"><b>1961 г.</b><span>Ноб. пр. М. Кальвина</span></div>
       </div>
       <div class="tbl-wrap">
         <table>
           <thead><tr><th>Ключевая формула / правило</th><th>Что важно НЕ перепутать</th></tr></thead>
           <tbody>
             <tr><td><code>6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O</code></td><td>Весь O₂ идёт из <b>воды</b>, кислород глюкозы и правой H₂O — из <b>CO₂</b>.</td></tr>
-            <tr><td><code>2H₂O → O₂ + 4e⁻ + 4H⁺</code></td><td>Идёт в <b>ФС II</b> (не в ФС I!). Требует Mn и Ca.</td></tr>
+            <tr><td><code>2H₂O → O₂ + 4e⁻ + 4H⁺</code></td><td>Идёт в <b>ФС II</b> (не в ФС I!).<span class="adv-only"> Требует Mn и Ca.</span></td></tr>
             <tr><td><code>НАДФ⁺ + 2e⁻ + 2H⁺ → НАДФ·Н + Н⁺</code></td><td>НАД<b>Ф</b> — <b>Ф</b>отосинтез; НА<b>Д</b>, ФА<b>Д</b> — <b>Д</b>ыхание.</td></tr>
-            <tr><td><code>Краус: бензин | спирт</code></td><td>Верх = хлорофиллы + каротины. Низ = ксантофиллы. (+NaOH → хлорофилл вниз!)</td></tr>
-            <tr><td><code>HCl + хлорофилл → феофитин</code></td><td>Бурый цвет (Mg²⁺ → 2H⁺). При нагреве с Cu/Zn — зелёный (токсично!).</td></tr>
-            <tr><td><code>C₃ | C₄ | CAM</code></td><td>C₃ = 1 клетка (РДФ→ФГК). C₄ = пространство (ФЕП→ЩУК, мезофилл/обкладка). CAM = время (ночь/день).</td></tr>
-            <tr><td><code>Пристли → Ингенхауз → Виноградский</code></td><td>1771: открытие фотосинтеза. 1796: только на свету. 1887: хемосинтез.</td></tr>
+            <tr class="adv-only"><td><code>Краус: бензин | спирт</code></td><td>Верх = хлорофиллы + каротины. Низ = ксантофиллы. (+NaOH → хлорофилл вниз!)</td></tr>
+            <tr class="adv-only"><td><code>HCl + хлорофилл → феофитин</code></td><td>Бурый цвет (Mg²⁺ → 2H⁺). При нагреве с Cu/Zn — зелёный (токсично!).</td></tr>
+            <tr class="adv-only"><td><code>C₃ | C₄ | CAM</code></td><td>C₃ = 1 клетка (РДФ→ФГК). C₄ = пространство (ФЕП→ЩУК, мезофилл/обкладка). CAM = время (ночь/день).</td></tr>
+            <tr class="adv-only"><td><code>Пристли → Ингенхауз → Виноградский</code></td><td>1771: открытие фотосинтеза. 1796: только на свету. 1887: хемосинтез.</td></tr>
           </tbody>
         </table>
       </div>
@@ -2051,10 +2172,12 @@ const CARDS_DATA = {cards_json};
 const CATS_DATA = {cats_json};
 const LETTERS = ['А', 'Б', 'В', 'Г'];
 const LEVEL_KEYS = ['easy', 'proficient', 'advanced', 'expert'];
+const BASE_LEVEL_KEYS = ['easy', 'proficient'];
 
 const STORE_KEY = 'bio11_p22_state_v1';
 let state = {{
   dark: false,
+  profile: true,      // true = базовый + профильный (profil.adu.by), false = только базовый
   view: 'notes',
   level: 'easy',
   qMode: 'one',       // 'one' | 'list'
@@ -2116,11 +2239,74 @@ function applyTheme() {{
   document.getElementById('themeBtn').textContent = state.dark ? '☀️' : '🌙';
 }}
 
+function getActiveLevelKeys() {{
+  return state.profile ? LEVEL_KEYS : BASE_LEVEL_KEYS;
+}}
+
+function getActiveCards() {{
+  return state.profile ? CARDS_DATA : CARDS_DATA.filter(c => c.lvl === 'base');
+}}
+
 function updateGlobalProgress() {{
+  const lvlKeys = getActiveLevelKeys();
+  const totalQ = lvlKeys.length * 20;
   let totalAnswered = 0;
-  LEVEL_KEYS.forEach(k => {{ totalAnswered += Object.keys(state.answers[k] || {{}}).length; }});
-  const knownCards = Object.values(state.fcRating).filter(v => v === 'know').length;
-  document.getElementById('globalProgress').textContent = `✓ ${{totalAnswered}}/80 · ★ ${{knownCards}}/${{CARDS_DATA.length}}`;
+  lvlKeys.forEach(k => {{ totalAnswered += Object.keys(state.answers[k] || {{}}).length; }});
+
+  const activeCards = getActiveCards();
+  const knownCards = activeCards.filter(c => state.fcRating[c.id] === 'know').length;
+
+  document.getElementById('globalProgress').textContent = `✓ ${{totalAnswered}}/${{totalQ}} · ★ ${{knownCards}}/${{activeCards.length}}`;
+  const nt = document.getElementById('navTestsPill');
+  if (nt) nt.textContent = String(totalQ);
+  const nc = document.getElementById('navCardsPill');
+  if (nc) nc.textContent = String(activeCards.length);
+  const fhk = document.getElementById('fcHeroKicker');
+  if (fhk) fhk.textContent = state.profile
+    ? `Интервальная зубрёжка · ${{activeCards.length}} карточек (база + профиль)`
+    : `Интервальная зубрёжка · ${{activeCards.length}} базовых карточек`;
+}}
+
+function applyProfileMode() {{
+  const on = state.profile !== false;
+  state.profile = on;
+  document.body.classList.toggle('base-only', !on);
+  document.body.classList.toggle('profile-on', on);
+
+  const cb = document.getElementById('profileToggle');
+  if (cb) cb.checked = on;
+  const lbl = document.getElementById('profileToggleLabel');
+  if (lbl) lbl.classList.toggle('on', on);
+
+  const allBtn = document.getElementById('lvlAllBtn');
+  const baseBtn = document.getElementById('lvlBaseBtn');
+  if (allBtn && baseBtn) {{
+    allBtn.classList.toggle('active', on);
+    baseBtn.classList.toggle('active', !on);
+  }}
+
+  const chip = document.getElementById('heroModeChip');
+  if (chip) {{
+    chip.textContent = on ? 'Профиль вкл.' : 'Только база';
+    chip.className = 'mode-chip ' + (on ? 'is-prof' : 'is-base');
+  }}
+
+  if (!on && !BASE_LEVEL_KEYS.includes(state.level)) {{
+    state.level = 'proficient';
+    state.qFilter = 'all';
+  }}
+
+  updateGlobalProgress();
+}}
+
+function setProfileMode(enabled) {{
+  state.profile = !!enabled;
+  state.fcIdx = 0;
+  document.getElementById('fcCard').classList.remove('flipped');
+  saveState();
+  applyProfileMode();
+  if (state.view === 'tests') renderTests();
+  if (state.view === 'cards') renderCards();
 }}
 
 function switchView(v) {{
@@ -2146,17 +2332,12 @@ document.getElementById('themeBtn').addEventListener('click', () => {{
   saveState();
 }});
 
-/* Notes level filter */
-document.getElementById('lvlAllBtn').addEventListener('click', () => {{
-  document.body.classList.remove('base-only');
-  document.getElementById('lvlAllBtn').classList.add('active');
-  document.getElementById('lvlBaseBtn').classList.remove('active');
+/* Global profile textbook toggle (synced with Notes segmented bar) */
+document.getElementById('profileToggle').addEventListener('change', (e) => {{
+  setProfileMode(e.target.checked);
 }});
-document.getElementById('lvlBaseBtn').addEventListener('click', () => {{
-  document.body.classList.add('base-only');
-  document.getElementById('lvlBaseBtn').classList.add('active');
-  document.getElementById('lvlAllBtn').classList.remove('active');
-}});
+document.getElementById('lvlAllBtn').addEventListener('click', () => setProfileMode(true));
+document.getElementById('lvlBaseBtn').addEventListener('click', () => setProfileMode(false));
 
 /* ---------- TESTS ---------- */
 function getQById(lvlKey, qId) {{
@@ -2173,7 +2354,8 @@ function getFilteredQuestions(lvlKey) {{
 
 function renderLevelGrid() {{
   const grid = document.getElementById('levelGrid');
-  grid.innerHTML = LEVEL_KEYS.map(k => {{
+  const activeKeys = getActiveLevelKeys();
+  let html = activeKeys.map(k => {{
     const lvl = TESTS_DATA[k];
     const ans = state.answers[k] || {{}};
     const done = Object.keys(ans).length;
@@ -2190,6 +2372,15 @@ function renderLevelGrid() {{
       </button>
     `;
   }}).join('');
+  if (!state.profile) {{
+    html += `
+      <button class="lvl-lock-card" id="unlockProfileTestsBtn" type="button">
+        <div style="font-size:14.5px;font-weight:800">+40 вопросов · Advanced и Expert</div>
+        <div style="font-size:12.3px;opacity:.9">Включи «Профильный учебник», чтобы открыть задания повышенного уровня (profil.adu.by), C₄/CAM и задачи ЦТ/ЦЭ.</div>
+      </button>
+    `;
+  }}
+  grid.innerHTML = html;
   grid.querySelectorAll('.lvl-card').forEach(btn => {{
     btn.addEventListener('click', () => {{
       state.level = btn.dataset.lvl;
@@ -2198,6 +2389,8 @@ function renderLevelGrid() {{
       renderTests();
     }});
   }});
+  const unlockBtn = document.getElementById('unlockProfileTestsBtn');
+  if (unlockBtn) unlockBtn.addEventListener('click', () => setProfileMode(true));
 }}
 
 function renderQuestionCardHtml(q, displayNum, total, lvlKey, showNav) {{
@@ -2298,10 +2491,11 @@ function renderTests() {{
     else if (pct >= 75) grade = 'Хороший результат! Разбери пару ошибок — и будет идеально.';
     else if (pct >= 55) grade = 'Неплохое начало. Повтори карточки и пройди ошибки заново.';
     else grade = 'Стоит перечитать конспект и прокрутить карточки, затем повторить тест.';
-    const nextIdx = LEVEL_KEYS.indexOf(lvlKey) + 1;
-    const nextBtn = nextIdx < LEVEL_KEYS.length
-      ? `<button class="btn btn-primary" id="goNextLvlBtn">Перейти к ${{TESTS_DATA[LEVEL_KEYS[nextIdx]].title}} →</button>`
-      : '';
+    const activeKeys = getActiveLevelKeys();
+    const nextIdx = activeKeys.indexOf(lvlKey) + 1;
+    const nextBtn = nextIdx < activeKeys.length
+      ? `<button class="btn btn-primary" id="goNextLvlBtn">Перейти к ${{TESTS_DATA[activeKeys[nextIdx]].title}} →</button>`
+      : (!state.profile ? `<button class="btn btn-primary" id="enableProfFromSumBtn">Включить профильный учебник (+40) →</button>` : '');
     const retryWrongBtn = wrong > 0
       ? `<button class="btn" id="retryWrongBtn">↺ Перерешать ошибки (${{wrong}})</button>`
       : '';
@@ -2328,7 +2522,15 @@ function renderTests() {{
     }});
     const gn = document.getElementById('goNextLvlBtn');
     if (gn) gn.addEventListener('click', () => {{
-      state.level = LEVEL_KEYS[nextIdx]; state.qFilter = 'all'; saveState(); renderTests();
+      state.level = activeKeys[nextIdx]; state.qFilter = 'all'; saveState(); renderTests();
+    }});
+    const ep = document.getElementById('enableProfFromSumBtn');
+    if (ep) ep.addEventListener('click', () => {{
+      setProfileMode(true);
+      state.level = 'advanced';
+      state.qFilter = 'all';
+      saveState();
+      renderTests();
     }});
     document.getElementById('sumResetBtn').addEventListener('click', resetCurrentLevel);
   }} else {{
@@ -2411,7 +2613,9 @@ document.querySelectorAll('#qFilterGroup .btn').forEach(b => {{
 function getCardById(id) {{ return CARDS_DATA.find(c => c.id === id); }}
 
 function getFilteredCards() {{
+  const allowedIds = new Set(getActiveCards().map(c => c.id));
   return state.fcOrder
+    .filter(id => allowedIds.has(id))
     .map(id => getCardById(id))
     .filter(c => state.fcCat === 'all' || c.cat === state.fcCat)
     .filter(c => !state.fcHideKnown || state.fcRating[c.id] !== 'know');
@@ -2421,12 +2625,33 @@ function renderCards() {{
   ensureOrders();
   const catMap = {{}};
   CATS_DATA.forEach(c => catMap[c.id] = c.label);
+  const activeCards = getActiveCards();
+  const profOnlyCount = CARDS_DATA.length - activeCards.length;
+
+  const calloutEl = document.getElementById('fcProfileCallout');
+  if (calloutEl) {{
+    if (!state.profile) {{
+      calloutEl.innerHTML = `<div class="profile-callout">
+        <span>Показаны только <b>базовые карточки (${{activeCards.length}} из ${{CARDS_DATA.length}})</b>. Ещё <b>${{profOnlyCount}}</b> — в профильном учебнике.</span>
+        <button class="btn" id="fcEnableProfileBtn" type="button" style="border-color:var(--plum);color:var(--plum-ink)">Включить профильный учебник</button>
+      </div>`;
+      document.getElementById('fcEnableProfileBtn').addEventListener('click', () => setProfileMode(true));
+    }} else {{
+      calloutEl.innerHTML = '';
+    }}
+  }}
+
+  const visibleCats = CATS_DATA.filter(cat => cat.id === 'all' || activeCards.some(c => c.cat === cat.id));
+  if (!visibleCats.some(c => c.id === state.fcCat)) {{
+    state.fcCat = 'all';
+    state.fcIdx = 0;
+  }}
 
   const catsEl = document.getElementById('fcCats');
-  catsEl.innerHTML = CATS_DATA.map(cat => {{
+  catsEl.innerHTML = visibleCats.map(cat => {{
     const cnt = cat.id === 'all'
-      ? CARDS_DATA.length
-      : CARDS_DATA.filter(c => c.cat === cat.id).length;
+      ? activeCards.length
+      : activeCards.filter(c => c.cat === cat.id).length;
     return `<button class="cat-pill ${{state.fcCat === cat.id ? 'active' : ''}}" data-cat="${{cat.id}}">${{esc(cat.label)}} (${{cnt}})</button>`;
   }}).join('');
   catsEl.querySelectorAll('.cat-pill').forEach(p => {{
@@ -2438,8 +2663,8 @@ function renderCards() {{
     }});
   }});
 
-  const knownAll = Object.values(state.fcRating).filter(v => v === 'know').length;
-  const learnAll = Object.values(state.fcRating).filter(v => v === 'learn').length;
+  const knownAll = activeCards.filter(c => state.fcRating[c.id] === 'know').length;
+  const learnAll = activeCards.filter(c => state.fcRating[c.id] === 'learn').length;
   document.getElementById('fcKnown').textContent = knownAll;
   document.getElementById('fcRepeat').textContent = learnAll;
   document.getElementById('fcHideKnownBtn').classList.toggle('active-pill', state.fcHideKnown);
@@ -2576,6 +2801,7 @@ document.addEventListener('keydown', (e) => {{
 loadState();
 ensureOrders();
 applyTheme();
+applyProfileMode();
 switchView(state.view || 'notes');
 updateGlobalProgress();
 </script>
